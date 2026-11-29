@@ -445,11 +445,15 @@ ha-gls:
   auth:
     Denmark (account):
       kind: account
+    Germany (account):
+      kind: account
+    Poland (account):
+      kind: account
     "*":
       kind: trackingnr
       input: tracking code + postal code (US and PL need only the tracking code; Spain and Portugal need both to match)
   directions: incoming
-  blurb: GLS parcels by tracking code in 25 countries, or found automatically from a Danish GLS account
+  blurb: GLS parcels by tracking code in 25 countries, or found automatically from a Danish, German or Polish GLS account
 
 ha-gobolt:
   region: Canada and the United States
