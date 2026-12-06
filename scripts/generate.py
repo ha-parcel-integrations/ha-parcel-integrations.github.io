@@ -226,6 +226,22 @@ COMMUNITY_CARDS = [
         ),
         "images/preview.png",
     ),
+    (
+        "Paket Card",
+        "teddybaerd/ha-paket-card",
+        "teddybaerd",
+        (
+            "One card per carrier, with a status pill and a refresh button in "
+            "its banner. Each parcel gets a tile with a progress band — "
+            "announced, in transit, out for delivery, delivered — its delivery "
+            "window, stops left where the carrier reports them, the pickup "
+            "point and a tracking link, with a collapsible list of recent "
+            "deliveries below. Finds the carrier's other sensors by itself and "
+            "has a visual editor; point it at the aggregator's incoming sensor "
+            "to see every carrier in one card."
+        ),
+        "images/screenshot.png",
+    ),
 ]
 
 # Whole dashboards and apps, built by other people, that show this suite's
@@ -1298,10 +1314,9 @@ COMMUNITY_CARDS_SECTION = """\
 
 The snippets above are deliberately plain — they use cards Home Assistant already
 ships, so nothing extra has to be installed. If you would rather have a finished
-parcel card, {names} build one on top of these same sensors and detect your
-carriers automatically. They are listed, with screenshots, on [Works
-with](works-with.md#dashboard-cards), next to whole dashboards and apps that
-show your parcels.
+parcel card, {names} build one on top of these same sensors. They are listed,
+with screenshots, on [Works with](works-with.md#dashboard-cards), next to whole
+dashboards and apps that show your parcels.
 
 ## Plugins the snippets use
 
@@ -1469,9 +1484,10 @@ def render_dashboards() -> str:
         f"| [{author}](https://github.com/{repo.split('/')[0]}) | {does} |"
         for name, (repo, author, does) in sorted(CUSTOM_CARDS.items())
     ]
-    names = " and ".join(
+    links = [
         f"[{name}](https://github.com/{repo})" for name, repo, *_ in COMMUNITY_CARDS
-    )
+    ]
+    names = " and ".join([", ".join(links[:-1]), links[-1]]) if len(links) > 1 else links[0]
     out.append(COMMUNITY_CARDS_SECTION.format(names=names, rows="\n".join(rows)))
     return "\n".join(out) + "\n"
 
