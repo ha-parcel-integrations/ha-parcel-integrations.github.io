@@ -519,6 +519,18 @@ ha-inpost:
   directions: incoming
   blurb: InPost Paczkomat lockers, by tracking code in all five markets or by InPost account login in Poland — a parcel ready for pickup shows the locker's name
 
+ha-instabox:
+  region: Nordics and Benelux
+  countries: ["SE", "DK", "FI", "NO", "NL", "BE"]
+  auth:
+    Tracking:
+      kind: trackingnr
+      input: tracking link or Parcel ID
+    Account:
+      kind: account
+  directions: incoming+outgoing
+  blurb: Instabox lockers and home deliveries, by tracking link or Parcel ID or imported from your Instabox account
+
 ha-laposte:
   name: La Poste
   region: France
