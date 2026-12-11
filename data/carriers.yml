@@ -399,6 +399,14 @@ ha-emile:
   directions: incoming
   blurb: eMile parcels, tracked without an account
 
+ha-equick:
+  region: Cross-border
+  countries: []
+  auth: trackingnr
+  input: tracking code
+  directions: incoming
+  blurb: Equick — cross-border parcels from China to Europe, tracked by code through to delivery by the local carrier, no account needed
+
 ha-evri:
   region: United Kingdom
   countries: ["GB"]
