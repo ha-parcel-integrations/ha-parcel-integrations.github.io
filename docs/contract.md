@@ -98,7 +98,7 @@ It comes from the first of these that has a value:
 
 1. **Your own text**, set with [`update_contents`](actions.md#update_contents) or
    the `contents` field of `track_parcel`.
-2. **A name you gave the parcel** in the carrier's own account (Canada Post only).
+2. **A name you gave the parcel** in the carrier's own account, where the carrier offers that.
 3. **The text the carrier sends.** Today that is Vinted Go; Amazon joins the
    order's item titles. Meest, Hermes and DPD UK are awaiting data. Generic
    carrier text counts as unknown, so you get `null` rather than "Parcel".
