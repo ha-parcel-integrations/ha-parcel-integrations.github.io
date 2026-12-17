@@ -954,3 +954,11 @@ ha-xlcourier:
   input: tracking code
   directions: incoming
   blurb: XLCourier's extra-large and heavy deliveries across the UK, such as furniture, appliances and e-bikes, tracked by code with no account needed
+
+ha-yunexpress:
+  region: Cross-border
+  countries: []
+  auth: trackingnr
+  input: tracking code
+  directions: incoming
+  blurb: YunExpress — cross-border parcels from Chinese webshops, tracked by code and naming the local carrier that delivers the last stretch, no account needed
