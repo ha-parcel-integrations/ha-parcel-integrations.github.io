@@ -603,6 +603,14 @@ ha-mondial-relay:
   directions: incoming; incoming+outgoing with a Mondial Relay account
   blurb: Mondial Relay Point Relais and locker parcels, by tracking code or imported from your Mondial Relay account
 
+ha-nacex:
+  region: Spain & Portugal
+  countries: ["ES", "PT"]
+  auth: trackingnr
+  input: agency + waybill number
+  directions: incoming
+  blurb: NACEX — Spanish express courier, tracked by agency and waybill number, no account needed
+
 ha-nationex:
   region: Canada
   countries: ["CA"]
