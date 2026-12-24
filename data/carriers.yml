@@ -177,6 +177,14 @@ ha-budbee:
   directions: incoming+outgoing
   blurb: Budbee home deliveries and Budbee Box lockers, without the e-mail address their tracking page asks for
 
+ha-burd:
+  region: Denmark
+  countries: ["DK"]
+  auth: trackingnr
+  input: tracking link or shipment number
+  directions: incoming
+  blurb: Burd's evening home deliveries of webshop parcels across Denmark, with the planned delivery evening when you add the Min levering link, no account needed
+
 ha-cainiao:
   region: Cross-border
   countries: []
