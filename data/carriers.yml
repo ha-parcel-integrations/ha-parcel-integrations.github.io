@@ -141,6 +141,14 @@ ha-aramex:
   directions: incoming
   blurb: Aramex's keyless AU/NZ consumer tracking network
 
+ha-asendia:
+  region: Cross-border
+  countries: []
+  auth: trackingnr
+  input: tracking code
+  directions: incoming
+  blurb: Asendia — cross-border parcels sent through Asendia USA, tracked by code with a link to the postal service that delivers the last stretch, no account needed
+
 ha-better-trucks:
   region: United States
   countries: ["US"]
