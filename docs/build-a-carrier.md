@@ -92,7 +92,7 @@ folder, restart, and track a parcel you actually have on the way.
   users can bring.
 - **It follows the
   [engineering principles](https://github.com/ha-parcel-integrations/.github/blob/main/CONVENTIONS.md#engineering-principles-integrations).**
-  They are the mistakes Home Assistant and HACS reviews keep finding. The rest
+  They are the mistakes Home Assistant and Marketplace reviews keep finding. The rest
   of that file shows how the other carriers handle commits, releases and tests.
 
 ## Getting it into the family
@@ -120,4 +120,4 @@ carrier.
 
 After the move we do the rest: the first release, the listing on the
 [carriers page](carriers.md), recognition in the aggregator, and submitting it
-to the HACS default list.
+to the Marketplace's default list.

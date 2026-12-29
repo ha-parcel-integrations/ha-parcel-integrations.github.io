@@ -54,11 +54,11 @@
 #              every other brand icon (tools/icon_audit.py checks it). Use it
 #              only when one repo lists here under two brand names and the
 #              primary row should carry one brand's mark while an alias row
-#              carries the other (ha-posten-bring). HA and HACS keep reading
+#              carries the other (ha-posten-bring). HA and the Marketplace keep reading
 #              the repo's own icon; this is the listing only.
 #   name       optional override of the manifest's display name, for this
 #              site's primary row only. The manifest name stays the source of
-#              truth everywhere else (HA UI, HACS, README) — use this only
+#              truth everywhere else (HA UI, Marketplace, README) — use this only
 #              when the manifest name carries scope an alias entry already
 #              covers (e.g. "X, including Y" once Y has its own alias row)
 #              and the shorter form reads better as a site listing.

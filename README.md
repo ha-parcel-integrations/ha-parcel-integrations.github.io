@@ -50,7 +50,7 @@ fails.** That is the tripwire that keeps this site honest; do not soften it.
 
 The same applies to community Lovelace cards: an example dashboard that uses a
 `custom:` card missing from `CUSTOM_CARDS` in `scripts/generate.py` fails the
-build, so no snippet can quietly depend on a HACS plugin the page never names
+build, so no snippet can quietly depend on a Marketplace plugin the page never names
 or credits.
 
 ## Local preview

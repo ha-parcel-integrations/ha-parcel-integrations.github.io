@@ -334,7 +334,7 @@ def _request(url: str) -> bytes:
 
 
 def hacs_default_repos() -> set[str]:
-    """Lower-cased owner/repo of every integration in the HACS default list."""
+    """Lower-cased owner/repo of every integration in the Marketplace default list."""
     raw = _request("https://raw.githubusercontent.com/hacs/default/master/integration")
     return {entry.lower() for entry in json.loads(raw)}
 
@@ -765,7 +765,7 @@ def collect_carriers() -> list[Carrier]:
         # The repo's own brand icon is the default. A repo that ships as one
         # integration but lists here under two brand names (Posten Bring)
         # overrides it, so the primary row carries one brand's mark and the
-        # alias row the other. HA and HACS keep reading the repo's icon —
+        # alias row the other. HA and the Marketplace keep reading the repo's icon —
         # this override is the site listing only, exactly like `name`.
         icon_name = None
         if primary_icon := meta.get("icon"):
@@ -1433,7 +1433,7 @@ def _render_snippets(
 def _custom_cards(sources: list[str]) -> list[str]:
     """Every ``custom:`` card the snippets reference, credited.
 
-    An unknown one fails the build on purpose: a card that needs a HACS plugin
+    An unknown one fails the build on purpose: a card that needs a Marketplace plugin
     nobody named is a snippet that silently does not render for the reader.
     """
     used = sorted({m for source in sources for m in CUSTOM_RE.findall(source)})
