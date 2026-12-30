@@ -34,27 +34,169 @@
   --md-typeset-a-color: #6fcef8;
 }
 
-.md-header,
-.md-tabs {
+/* --- header ----------------------------------------------------------- */
+
+/* One row: brand, sections, search. The markup is overrides/partials/header.html. */
+.md-header {
   background-color: var(--parcel-header-bg);
   color: var(--parcel-header-ink);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Material dims inactive tabs to 0.7, which on the old blue left them at
-   1.7:1. On the navy that same dimming still clears AA. */
+.md-header__inner {
+  gap: 0.2rem;
+  height: 3.2rem;
+}
+
+.parcel-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-right: auto;
+  padding: 0.2rem;
+  border-radius: 0.4rem;
+  outline-color: var(--md-accent-fg-color);
+}
+
+.parcel-brand img {
+  display: block;
+  width: 1.9rem;
+  height: 1.9rem;
+  transition: transform 200ms;
+}
+
+.parcel-brand:hover img {
+  transform: rotate(-6deg) scale(1.06);
+}
+
+.parcel-brand__name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.parcel-brand__name small {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--md-primary-fg-color--light);
+}
+
+.md-tabs {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  /* Under the search overlay, like the rest of the bar. */
+  z-index: auto;
+  background: none;
+  color: inherit;
+}
+
+.md-tabs > .md-grid {
+  margin: 0;
+}
+
+[dir="ltr"] .md-tabs__list {
+  gap: 0.15rem;
+  margin: 0 0 0 1.2rem;
+}
+
+.md-tabs__item {
+  height: auto;
+  padding: 0;
+}
+
 .md-tabs__link {
-  opacity: 0.78;
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  border-radius: 1rem;
+  outline-offset: -2px;
+  font-weight: 500;
+  opacity: 0.82;
+  transition: background-color 125ms, opacity 125ms;
 }
 
 .md-tabs__link:hover,
 .md-tabs__link:focus {
+  background-color: rgba(255, 255, 255, 0.1);
   opacity: 1;
 }
 
 /* The one place the blue belongs in the header: whichever section you are in. */
 .md-tabs__item--active .md-tabs__link {
+  background-color: rgba(65, 189, 245, 0.18);
   color: var(--md-primary-fg-color--light);
   opacity: 1;
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-header__inner {
+    height: 3.6rem;
+  }
+
+  .parcel-brand {
+    margin-right: 0;
+  }
+
+  .parcel-brand img {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  /* Material reserves room for its own two-row header. */
+  .md-header--lifted ~ .md-container .md-sidebar {
+    top: 3.6rem;
+  }
+
+  .md-header--lifted ~ .md-container .md-typeset :target {
+    --md-scroll-margin: 4.8rem;
+  }
+
+  /* Opens beside the sections instead of over them. */
+  [data-md-toggle="search"]:checked ~ .md-header .md-search__inner {
+    width: 23.4rem;
+  }
+}
+
+@media screen and (max-width: 59.984375em) {
+  /* The phone menu opens with the same link. */
+  .parcel-github {
+    display: none !important;
+  }
+}
+
+/* 320px: three buttons and the name only just share the bar. */
+@media screen and (max-width: 22em) {
+  .md-header__inner {
+    gap: 0;
+  }
+
+  .parcel-brand {
+    gap: 0.35rem;
+    padding: 0;
+  }
+
+  .parcel-brand img {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .parcel-brand__name {
+    font-size: 0.68rem;
+  }
+
+  .parcel-brand__name small {
+    font-size: 0.56rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parcel-brand img {
+    transition: none;
+  }
 }
 
 /* Material floats this centred at the top of the viewport, over the first
@@ -80,14 +222,31 @@
   transform: translateY(0.2rem);
 }
 
-/* A translucent-black field disappears on a dark header; lift it instead. */
-.md-search__form {
-  background-color: rgba(255, 255, 255, 0.12);
-}
+/* A translucent-black field disappears on a dark header; lift it instead. Only
+   where it sits in the bar: on a phone it is a sheet over the whole page. */
+@media screen and (min-width: 60em) {
+  .md-search__form {
+    height: 2rem;
+    border-radius: 1rem;
+    background-color: rgba(255, 255, 255, 0.12);
+  }
 
-.md-search__form:hover,
-[data-md-toggle="search"]:checked ~ .md-header .md-search__form {
-  background-color: rgba(255, 255, 255, 0.22);
+  .md-search__form:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .md-search__icon[for="__search"],
+  .md-search__options {
+    top: 0.4rem;
+  }
+
+  .md-search__output {
+    top: 2.1rem;
+  }
+
+  [data-md-toggle="search"]:checked ~ .md-header .md-search__form {
+    border-radius: 0.5rem 0.5rem 0 0;
+  }
 }
 
 /* Same 2.14:1 failure, same cause: white on HA blue. Primary buttons take the
@@ -167,10 +326,6 @@
   /* Carrier logos are drawn for a light background and most are dark on
      transparent, so the plate stays light in both schemes. */
   --carrier-plate: #ffffff;
-  /* The badge sits on that always-light plate, so it does not follow the
-     scheme — the dialog, where it sits on the page, overrides it. */
-  --carrier-beta: #4a4a4a;
-  --carrier-beta-line: #9aa0a6;
 }
 
 [data-md-color-scheme="slate"] {
@@ -223,7 +378,8 @@
 
 .md-typeset .carriers-filter select,
 .md-typeset .carriers-filter input[type="search"] {
-  font-size: 0.75rem;
+  /* 16px: iOS zooms the page in on focus for anything smaller. */
+  font-size: 0.8rem;
   font-weight: 600;
   /* 44px at Material's 20px root, matching the chips beside it. */
   min-height: 2.2rem;
@@ -237,6 +393,17 @@
 
 .md-typeset .carriers-filter input[type="search"] {
   font-weight: 400;
+}
+
+/* The native arrow sits against the border whatever the padding. */
+.md-typeset .carriers-filter select {
+  appearance: none;
+  padding-right: 1.8rem;
+  background-image: linear-gradient(45deg, transparent 50%, currentcolor 50%),
+    linear-gradient(-45deg, transparent 50%, currentcolor 50%);
+  background-position: right 1rem center, right 0.7rem center;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
 }
 
 .md-typeset .carriers-filter__pills {
@@ -296,17 +463,30 @@
 .md-typeset .carriers-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
-  gap: 0.55rem;
+  gap: 0.6rem;
+}
+
+/* The page runs full width: a little more room per tile, so four flags and
+   their "+N" stay on one line, and an intro that does not span it all. */
+@media screen and (min-width: 60em) {
+  .md-typeset .carriers-grid {
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  }
+}
+
+.md-typeset #carriers + p {
+  max-width: 40rem;
 }
 
 .md-typeset .carrier-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 0.4rem;
   text-align: left;
   font: inherit;
-  padding: 0.55rem;
+  padding: 0.6rem;
   border: 1px solid var(--carrier-line);
   border-radius: 0.5rem;
   background: var(--carrier-card-bg);
@@ -336,21 +516,22 @@
   }
 }
 
-/* A letterbox rather than a near-square: the plate was the tallest thing on
-   the tile, which made a wall of white rectangles the first thing you saw. */
+/* An app icon rather than a banner: the logos are square, so a wide plate was
+   mostly empty and turned the dark scheme into a wall of white rectangles. */
 .md-typeset .carrier-plate {
-  position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 2 / 1;
-  border-radius: 0.3rem;
+  width: 2.8rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.55rem;
   border: 1px solid var(--carrier-line);
   background: var(--carrier-plate);
 }
 
 .md-typeset .carrier-plate img {
-  width: 58%;
-  max-height: 68%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
@@ -364,18 +545,14 @@
    --md-accent-fg-color, so "beta" and "accent" read as the same signal. A
    neutral outline still qualifies the tile without competing with its logo. */
 .md-typeset .carrier-beta {
-  position: absolute;
-  top: 0.25rem;
-  right: 0.25rem;
-  font-size: 0.5rem;
+  font-size: 0.55rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 0.05rem 0.3rem;
   border-radius: 0.15rem;
-  border: 1px solid var(--carrier-beta-line);
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--carrier-beta);
+  border: 1px solid var(--md-default-fg-color--lighter);
+  color: var(--md-default-fg-color--light);
 }
 
 /* Same neutral badge, dashed: it qualifies the whole integration, not just
@@ -385,21 +562,15 @@
 }
 
 .md-typeset .carrier-name {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
   font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.2;
-}
-
-.md-typeset .carrier-version {
-  font-size: 0.62rem;
-  font-weight: 400;
-  color: var(--md-default-fg-color--light);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 /* Seven rows are a second brand on another carrier's repo and inherit its
@@ -408,9 +579,26 @@
    looking like a mistake. */
 .md-typeset .carrier-parent {
   font-size: 0.6rem;
-  line-height: 1.2;
+  line-height: 1.3;
   color: var(--md-default-fg-color--light);
-  margin-top: -0.2rem;
+}
+
+.md-typeset .carrier-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.md-typeset .carrier-top .carrier-plate {
+  flex: none;
+}
+
+.md-typeset .carrier-corner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  text-align: right;
 }
 
 .md-typeset .carrier-kinds {
@@ -446,12 +634,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.2rem 0.35rem;
-  margin-top: auto;
   font-size: 0.66rem;
   color: var(--md-default-fg-color--light);
 }
 
 .md-typeset .carrier-flags {
+  /* Emoji take their opacity from the text colour; the muted one washes the
+     flags out. */
+  color: var(--md-default-fg-color);
   font-size: 0.85rem;
   letter-spacing: 0.05em;
 }
@@ -466,58 +656,43 @@
   clip: rect(0, 0, 0, 0);
 }
 
-/* The repo link is what most visitors came for, so it no longer hides behind
-   the dialog. It carries the link colour; Details stays neutral. Neither is
-   filled at rest: a solid blue button on every one of 63 tiles outweighed
-   the logos, the same wall the beta badge was pulled back from. */
+/* Installing is what most visitors came for, so that button carries the label
+   and the repo link keeps its mark. Not filled at rest: a solid blue button on
+   every one of 110 tiles outweighed the logos. */
 .md-typeset .carrier-actions {
   display: grid;
-  grid-template-columns: auto 1fr;
+  /* minmax(0, …): a plain 1fr grows to fit its label and pushed the buttons
+     out through the side of the tile. */
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.3rem;
-  padding-top: 0.45rem;
-  border-top: 1px solid var(--carrier-line);
+  margin-top: auto;
+  padding-top: 0.35rem;
 }
 
-.md-typeset .carrier-details,
-.md-typeset .carrier-github:last-child {
-  grid-column: 1 / -1;
-}
-
-.md-typeset .carrier-details,
 .md-typeset .carrier-github,
 .md-typeset .carrier-hacs {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  min-height: 1.7rem;
+  gap: 0.3rem;
+  min-height: 1.8rem;
+  min-width: 1.8rem;
   padding: 0 0.3rem;
+  border: 1px solid var(--md-typeset-a-color);
   border-radius: 0.3rem;
+  background: transparent;
+  color: var(--md-typeset-a-color);
   font: inherit;
-  font-size: 0.6rem;
+  font-size: 0.66rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 125ms, border-color 125ms, color 125ms;
 }
 
-.md-typeset .carrier-details {
-  border: 1px solid var(--carrier-line);
-  background: transparent;
-  color: var(--md-default-fg-color);
-}
-
-.md-typeset .carrier-details:hover {
-  border-color: var(--md-primary-fg-color);
-}
-
-.md-typeset .carrier-github,
-.md-typeset .carrier-github:visited,
-.md-typeset .carrier-hacs,
-.md-typeset .carrier-hacs:visited {
-  border: 1px solid var(--md-typeset-a-color);
-  background: transparent;
-  color: var(--md-typeset-a-color);
+.md-typeset .carrier-github {
+  border-color: var(--carrier-line);
+  color: var(--md-default-fg-color--light);
 }
 
 .md-typeset .carrier-github:hover,
@@ -532,19 +707,11 @@
 /* Same 44px floor as the chips, but only where a finger does the tapping:
    on a mouse it would make the footer the tallest thing on the tile. */
 @media (pointer: coarse) {
-  .md-typeset .carrier-details,
   .md-typeset .carrier-github,
   .md-typeset .carrier-hacs {
+    min-width: 2.2rem;
     min-height: 2.2rem;
   }
-}
-
-/* "Marketplace" is the longest label in the footer; trim the side padding so
-   it fits the narrowest two-column tile. */
-.md-typeset .carrier-github,
-.md-typeset .carrier-hacs {
-  padding: 0 0.15rem;
-  gap: 0.2rem;
 }
 
 .md-typeset .carrier-github svg,
@@ -554,7 +721,7 @@
   flex: none;
 }
 
-.md-typeset .carrier-details:focus-visible,
+.md-typeset .carrier-name:focus-visible,
 .md-typeset .carrier-github:focus-visible,
 .md-typeset .carrier-hacs:focus-visible {
   outline: 2px solid var(--md-accent-fg-color);
@@ -756,12 +923,13 @@
   font-weight: 700;
 }
 
-/* Pinned rather than flexed: once the head wraps on a phone, `margin-left:auto`
-   left the button stranded on a line of its own in the middle of the dialog. */
+/* Sticky, because a carrier with a backend per country makes the dialog several
+   phone screens long. The negative margin gives its height back to the head. */
 .carrier-dialog__close {
-  position: absolute;
+  position: sticky;
+  z-index: 1;
   top: 0.5rem;
-  right: 0.5rem;
+  margin: 0.5rem 0.5rem -2.7rem auto;
   display: grid;
   place-items: center;
   /* 44px at Material's 20px root — a real touch target. */
@@ -769,7 +937,7 @@
   height: 2.2rem;
   border: 0;
   border-radius: 0.3rem;
-  background: none;
+  background: var(--md-default-bg-color);
   color: var(--md-default-fg-color--light);
   font-size: 1.3rem;
   line-height: 1;
@@ -780,20 +948,12 @@
 
 .carrier-dialog__close:hover,
 .carrier-dialog__close:focus-visible {
-  background: var(--md-default-fg-color--lightest);
+  /* Layered on the opaque base: the table scrolls underneath. */
+  background-image: linear-gradient(
+    var(--md-default-fg-color--lightest),
+    var(--md-default-fg-color--lightest)
+  );
   color: var(--md-default-fg-color);
-}
-
-/* On a tile the badge is pinned to the corner; in the dialog it is a word in
-   the title, and the nearest positioned ancestor is the dialog itself — which
-   put it in the dialog's own top-right corner, over the border radius. */
-.md-typeset .carrier-dialog .carrier-beta,
-.md-typeset .carriers-legend .carrier-beta {
-  position: static;
-  /* Off the light plate and onto the page, so it follows the scheme here. */
-  border-color: var(--md-default-fg-color--lighter);
-  background: none;
-  color: var(--md-default-fg-color--light);
 }
 
 .carrier-facts {
@@ -847,11 +1007,6 @@
   gap: 0.15rem;
 }
 
-.carrier-variant {
-  font-weight: 700;
-  font-size: 0.7rem;
-}
-
 .carrier-input,
 .carrier-region {
   display: block;
@@ -859,14 +1014,48 @@
   color: var(--md-default-fg-color--light);
 }
 
-.carrier-capabilities {
-  padding: 0 1rem 0.4rem;
+.md-typeset details.carrier-capabilities {
+  margin: 0;
+  padding: 0.3rem 1rem;
+  border-top: 1px solid var(--carrier-line);
 }
 
-.md-typeset .carrier-capabilities h3 {
-  margin: 0 0 0.3rem;
-  font-size: 0.9rem;
+.md-typeset .carrier-capabilities > summary {
+  min-height: 2.2rem;
+  font-size: 0.8rem;
   font-weight: 700;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset .carrier-capabilities > .carrier-note {
+  margin: 0.5rem 0;
+}
+
+.md-typeset .carrier-sending {
+  margin: -0.3rem 0 0;
+  padding: 0 1rem 0.9rem;
+}
+
+[dir] .md-typeset .carrier-countries,
+[dir] .md-typeset .carrier-countries li {
+  margin: 0;
+}
+
+/* Reads as a list for two countries and stays compact for twenty-five. */
+.md-typeset ul.carrier-countries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.8rem;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .carrier-countries li {
+  white-space: nowrap;
+}
+
+.md-typeset .carrier-dialog .carrier-flags {
+  margin-right: 0.15rem;
 }
 
 .md-typeset .carrier-note {
@@ -942,13 +1131,6 @@
   font-weight: 700;
 }
 
-.md-typeset .carrier-dialog__foot {
-  margin: 0;
-  padding: 0.7rem 1rem;
-  border-top: 1px solid var(--carrier-line);
-  font-size: 0.68rem;
-  color: var(--md-default-fg-color--light);
-}
 
 /* Six capability columns do not fit a phone-width dialog. They used to scroll
    sideways with no scrollbar, fade or shadow, so half of them were simply
@@ -1027,7 +1209,14 @@
   }
 
   .md-typeset .carriers-filter__pills .carrier-chip {
-    flex: 1 1 5rem;
+    flex: 1 1 auto;
+    padding-inline: 0.7rem;
+    white-space: nowrap;
+  }
+
+  /* The close button's gutter is only needed beside the logo. */
+  .md-typeset .carrier-dialog__links {
+    margin-right: -1.8rem;
   }
 
   .carrier-dialog__head {
@@ -1160,25 +1349,205 @@
   height: 0.85rem;
 }
 
-/* --- header title on a phone ---------------------------------------- */
-
-/* "Home Assistant parcel integrations" is 34 characters and the header has
-   room for about 20 at 375px: truncated it read "Home Assistant parce…",
-   wrapped it was two cramped lines. A phone gets the short name instead —
-   the hero right below says Home Assistant anyway. */
 @media screen and (max-width: 30em) {
-  .md-header__topic:first-child > .md-ellipsis {
-    font-size: 0;
-  }
-
-  .md-header__topic:first-child > .md-ellipsis::after {
-    content: "Parcel integrations";
-    font-size: 0.9rem;
-  }
-
   /* Stacked buttons of two different widths look accidental. */
   .md-typeset p:has(> .md-button) > .md-button {
     flex: 1 1 100%;
     text-align: center;
+  }
+}
+
+@media screen and (max-width: 30em) {
+  /* The label made the button wide enough to cover the text beside it. */
+  .md-top {
+    padding: 0.6rem;
+    font-size: 0;
+  }
+
+  .md-top svg {
+    display: block;
+    margin: 0;
+  }
+}
+
+/* --- headings and buttons -------------------------------------------- */
+
+/* Material sets titles in a light grey weight 300, which left the page title
+   the faintest text on the page. */
+.md-typeset h1 {
+  margin-bottom: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset h2 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.md-typeset h3 {
+  font-weight: 600;
+}
+
+/* Same corner as the cards. */
+.md-typeset .md-button {
+  border-radius: 0.4rem;
+}
+
+/* A status value broken in two (out_for_del / ivery) cannot be read. */
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+}
+
+/* --- phone menu ------------------------------------------------------ */
+
+/* The drawer header is painted in the primary colour, white on 2.14:1; it
+   takes the same navy as the bar it slides over. */
+@media screen and (max-width: 76.234375em) {
+  .md-nav--primary .md-nav__title[for="__drawer"],
+  .md-nav--primary .md-nav__source {
+    background-color: var(--parcel-header-bg);
+    color: var(--parcel-header-ink);
+  }
+
+  .md-nav--primary .md-nav__title[for="__drawer"] {
+    font-size: 0.64rem;
+  }
+}
+
+/* --- landing hero ---------------------------------------------------- */
+
+/* The header's navy carried on into the page. The spread shadow paints the
+   band out to both window edges without a 100vw box, which would add a
+   horizontal scrollbar; clip-path keeps it from bleeding up and down. */
+.md-typeset .parcel-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 2.4rem;
+  align-items: center;
+  /* Cancels the content column's own top spacing, so header and band meet. */
+  margin: -2.5rem 0 2rem;
+  padding: 2.6rem 0 2.8rem;
+  background: var(--parcel-header-bg);
+  box-shadow: 0 0 0 100vmax var(--parcel-header-bg);
+  clip-path: inset(0 -100vmax);
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.md-typeset .parcel-hero h1 {
+  margin: 0 0 0.8rem;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  line-height: 1.12;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.md-typeset .parcel-hero h1 .headerlink {
+  display: none;
+}
+
+.md-typeset .parcel-hero__text > p {
+  max-width: 28rem;
+  font-size: 0.9rem;
+}
+
+.md-typeset .parcel-hero__text > p:last-child {
+  margin: 1.4rem 0 0;
+}
+
+/* Always on navy, so it does not follow the scheme. */
+.md-typeset .parcel-hero .md-button:not(.md-button--primary) {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.md-typeset .parcel-hero .md-button:not(.md-button--primary):hover,
+.md-typeset .parcel-hero .md-button:not(.md-button--primary):focus {
+  color: var(--parcel-header-bg);
+  background-color: #ffffff;
+  border-color: #ffffff;
+}
+
+/* Four cards on a full-width page would otherwise break as three and one. */
+@media screen and (min-width: 45em) {
+  .md-typeset .parcel-hero ~ .grid.cards > ul,
+  .md-typeset .parcel-hero ~ .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Three carriers, one shape: the point of the suite, shown. */
+.md-typeset .parcel-demo {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.md-typeset .parcel-demo__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.55rem 0.7rem;
+  align-items: center;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.md-typeset .parcel-demo__row img {
+  width: 1.8rem;
+  height: 1.8rem;
+  object-fit: contain;
+  border-radius: 0.35rem;
+}
+
+.md-typeset .parcel-demo__name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.md-typeset .parcel-demo__name small {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.md-typeset .parcel-demo__status {
+  padding: 0.15rem 0.55rem;
+  border-radius: 1rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #a8e0fb;
+  background: rgba(65, 189, 245, 0.16);
+}
+
+.md-typeset .parcel-demo__track {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.2rem;
+}
+
+.md-typeset .parcel-demo__track i {
+  height: 0.2rem;
+  border-radius: 0.1rem;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.md-typeset .parcel-demo__track[data-step="2"] i:nth-child(-n + 2),
+.md-typeset .parcel-demo__track[data-step="3"] i:nth-child(-n + 3),
+.md-typeset .parcel-demo__track[data-step="4"] i {
+  background: var(--md-primary-fg-color);
+}
+
+@media screen and (max-width: 60em) {
+  .md-typeset .parcel-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.8rem;
+    padding: 1.8rem 0 2rem;
   }
 }

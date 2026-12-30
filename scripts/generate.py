@@ -4,7 +4,7 @@
 Four pages on this site describe things that already have a source of truth
 somewhere else in the org:
 
-* ``docs/carriers.md``      — every carrier repo, its version and its icon,
+* ``docs/carriers.md``      — every carrier repo and its icon,
   plus the capabilities its own ``const.py`` declares, shown per carrier
 * ``docs/automations.md``   — the aggregator's ``examples/automations/`` folder
 * ``docs/dashboards.md``    — the aggregator's ``examples/dashboards/`` folder
@@ -74,14 +74,14 @@ AUTH_LABEL = {
     "apikey": "Official API key",
 }
 
-# The same three mechanisms as a one-word badge on the carrier tile, where
+# The same three mechanisms as a short badge on the carrier tile, where
 # there is no room for the sentence AUTH_LABEL spells out. Both maps are
 # keyed by the auth kinds data/carriers.yml declares, so a kind can never
 # have a badge and no label (or the reverse).
 AUTH_PILL = {
     "account": "Account",
-    "trackingnr": "Tracking",
-    "apikey": "API",
+    "trackingnr": "Tracking code",
+    "apikey": "API key",
 }
 
 # English names for every ISO 3166-1 alpha-2 code that appears in
@@ -834,22 +834,18 @@ CARRIERS_INTRO = """\
 description: >-
   Every carrier you can track packages with in Home Assistant — PostNL, DHL,
   DPD, GLS, PostNord, Hermes, Packeta, Correos, Swiss Post and more.
+hide:
+  - navigation
+  - toc
+search:
+  boost: 5
 ---
 
 # Carriers
 
-Every integration below speaks the same [parcel contract](contract.md): the same
-`ParcelStatus` values, the same parcel fields, the same events. Install only the
-ones that deliver to you — each works on its own, and none of them depends on
-another.
-
-Pick a country to narrow the list, or a connection type to see which carriers
-work without an account. **Select a carrier** for its capabilities: which
-optional contract fields it actually populates, what it needs from you, and
-where it delivers.
-
-Install instructions live on [Getting started](install.md); each carrier's own
-README covers its options in full.
+Install only the ones that deliver to you: each works on its own, and all of them
+speak the same [parcel contract](contract.md). Select a carrier to see what it
+needs and which details it provides, or read [Getting started](install.md) first.
 """
 
 CARRIERS_FOOTER = """
@@ -925,8 +921,8 @@ def _slug(carrier: Carrier) -> str:
 def _payload(carriers: list[Carrier]) -> str:
     """Everything the detail dialog needs, as one JSON blob.
 
-    The card markup carries what the page shows at rest (name, version,
-    badges, flags); this carries the rest — capabilities, coverage prose,
+    The card markup carries what the page shows at rest (name, badges,
+    flags); this carries the rest — capabilities, coverage prose,
     per-backend connection detail — so a page with 50+ carriers is not 50+
     hidden dialogs in the DOM.
     """
@@ -971,7 +967,6 @@ def _payload(carriers: list[Carrier]) -> str:
                 "url": c.url,
                 "hacs_url": c.hacs_url,
                 "icon": c.icon,
-                "version": c.version,
                 "early": c.early,
                 "experimental": c.experimental,
                 "blurb": c.blurb,
@@ -1049,7 +1044,7 @@ def _card(carrier: Carrier) -> str:
 
     A <div>, not a <button>: the tile now carries its own link out to the
     repo, and a link cannot nest inside a button. The whole tile still opens
-    the dialog on click; the Details button is the keyboard and
+    the dialog on click; the name is a button, as the keyboard and
     screen-reader route to it.
     """
     # Root-relative, not "assets/...": Material serves this page at
@@ -1092,14 +1087,16 @@ def _card(carrier: Carrier) -> str:
         rest = len(carrier.countries) - FLAGS_SHOWN
         where = (
             f'<span class="carrier-flags">{flags}</span> '
-            f'<span class="carrier-more">+{rest} more</span>'
+            f'<span class="carrier-more">+{rest}</span>'
         )
 
     hacs_link = (
-        f'<a class="carrier-hacs" href="{carrier.hacs_url}" aria-label="{name} in the Marketplace" '
-        f'data-umami-event="carrier-click:{carrier.repo}">{HA_MARK}Marketplace</a>'
+        f'<a class="carrier-hacs" href="{carrier.hacs_url}" aria-label="Install {name} from the Marketplace" '
+        f'data-umami-event="carrier-click:{carrier.repo}">{HA_MARK}Install</a>'
         if carrier.hacs_url
-        else ""
+        # GitHub on its own read as "install it there"; the dialog says how.
+        else f'<button type="button" class="carrier-hacs" aria-label="How to add {name}">'
+        "How to add</button>"
     )
 
     return (
@@ -1110,27 +1107,28 @@ def _card(carrier: Carrier) -> str:
         # never has to touch the DOM to read a card's text.
         f'data-search="{html.escape(_searchable(carrier), quote=True)}" '
         f'data-countries="{" ".join(carrier.countries)}">'
-        f'<span class="carrier-plate">{logo}{beta}</span>'
-        f'<span class="carrier-name">{carrier.name}'
-        f'<span class="carrier-version">{carrier.version}</span></span>'
-        f"{parent}"
-        f'<span class="carrier-kinds">{pills}</span>'
-        f'<span class="carrier-where">{where}</span>'
+        # Who, where, how, then what to do. The corner beside the logo takes the
+        # marks only some cards have, so the lines below stay level in a row.
+        f'<span class="carrier-top"><span class="carrier-plate">{logo}</span>'
+        f'<span class="carrier-corner">{beta} {parent}</span></span>'
+        # The spaces are for site search: it joins the text of adjacent tags, and
+        # "InstallPostNLAccount" is not a word anyone looks for.
+        f' <button type="button" class="carrier-name">{carrier.name}</button> '
+        f'<span class="carrier-where">{where}</span> '
+        f'<span class="carrier-kinds">{pills}</span> '
         # Not decoration and not dead weight: this is the sentence site search
         # matches on ("bol.com" has to find Ampère).
-        f'<span class="carrier-blurb">{carrier.blurb}</span>'
+        f' <span class="carrier-blurb">{carrier.blurb}</span> '
         '<span class="carrier-actions">'
-        f'<button type="button" class="carrier-details" aria-label="{name} details">'
-        "Details</button>"
-        f'<a class="carrier-github" href="{carrier.url}" aria-label="{name} on GitHub" '
-        f'data-umami-event="carrier-click:{carrier.repo}">{GITHUB_MARK}GitHub</a>'
         f"{hacs_link}"
+        f'<a class="carrier-github" href="{carrier.url}" aria-label="{name} on GitHub" title="GitHub" '
+        f'data-umami-event="carrier-click:{carrier.repo}">{GITHUB_MARK}</a>'
         "</span>"
         "</div>"
     )
 
 
-# How many flags a card shows before it switches to "+N more". Four fits the
+# How many flags a card shows before it switches to "+N". Four fits the
 # narrowest card without wrapping onto a second line.
 FLAGS_SHOWN = 4
 
@@ -1182,9 +1180,9 @@ def render_carriers(carriers: list[Carrier]) -> str:
         "<dl>"
         '<div><dt class="carrier-pill carrier-pill--account">Account</dt>'
         "<dd>You sign in with your own carrier account.</dd></div>"
-        '<div><dt class="carrier-pill carrier-pill--trackingnr">Tracking</dt>'
-        "<dd>A tracking code is enough — no account.</dd></div>"
-        '<div><dt class="carrier-pill carrier-pill--apikey">API</dt>'
+        '<div><dt class="carrier-pill carrier-pill--trackingnr">Tracking code</dt>'
+        "<dd>No account needed: you enter the code, or the link from the mail.</dd></div>"
+        '<div><dt class="carrier-pill carrier-pill--apikey">API key</dt>'
         "<dd>You bring your own official API credentials.</dd></div>"
         # The badge on a third of the tiles was the one mark on this page
         # with no key; CARRIERS_FOOTER explains it 60 tiles further down.
@@ -1219,8 +1217,9 @@ def render_carriers(carriers: list[Carrier]) -> str:
     # content it swaps in on SPA navigation, which silently dropped this data
     # (and broke the filter) on every navigation into the page that wasn't a
     # full reload.
+    # Kept out of the search index, or a carrier's name finds this raw JSON.
     out.append(
-        '<div id="carriers-data" hidden>' + _payload(carriers) + "</div>"
+        '<div id="carriers-data" hidden data-search-exclude>' + _payload(carriers) + "</div>"
     )
     out.append("</div>")
 

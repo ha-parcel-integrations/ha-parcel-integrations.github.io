@@ -1,0 +1,27 @@
+{#-
+  Material's header, rebuilt as one row: brand, sections, search, buttons.
+  The stock one stacks the tabs under the title, and its title is 34 characters
+  that no phone can show. The data-md-component and `for` hooks are what the
+  theme's own JavaScript binds to, so compare those when upgrading Material.
+-#}
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <div class="md-header__inner md-grid">
+    <label class="md-header__button md-icon" for="__drawer">
+      {% include ".icons/material/menu.svg" %}
+    </label>
+    <a href="{{ nav.homepage.url | url }}" class="parcel-brand" aria-label="{{ config.site_name }}" data-md-component="logo">
+      {% include "partials/logo.html" %}
+      <span class="parcel-brand__name">Parcel integrations<small>for Home Assistant</small></span>
+    </a>
+    {% include "partials/tabs.html" %}
+    {% include "partials/palette.html" %}
+    {% include "partials/javascripts/palette.html" %}
+    <label class="md-header__button md-icon" for="__search">
+      {% include ".icons/material/magnify.svg" %}
+    </label>
+    {% include "partials/search.html" %}
+    <a href="{{ config.repo_url }}" class="md-header__button md-icon parcel-github" title="{{ lang.t('source') }}" aria-label="{{ lang.t('source') }}">
+      {% include ".icons/fontawesome/brands/github.svg" %}
+    </a>
+  </div>
+</header>

@@ -341,7 +341,7 @@ ha-dhl-nl:
 
 ha-dpd:
   name: DPD
-  region: Netherlands and 19 more countries — Germany, Poland and Austria each on their own separate backend, the rest sharing DPD's myDPD network
+  region: Netherlands and 19 more countries
   countries: ["NL", "AR", "AT", "BE", "HR", "CZ", "CH", "DE", "EE", "FR", "GB", "HU", "IT", "LV", "LT", "LU", "PL", "PT", "SK", "SI"]
   auth: account
   directions: incoming+outgoing
@@ -464,7 +464,7 @@ ha-geniki-taxydromiki:
   blurb: Geniki Taxydromiki parcels, tracked without an account
 
 ha-gls:
-  region: 25 countries — Austria, Belgium, Croatia, Czechia, Denmark, Finland, France, Hungary, Ireland, Italy, Liechtenstein, Luxembourg, Romania, Serbia, Slovakia, Slovenia, Sweden and Switzerland share GLS's pan-EU tracker; Canada, Germany, the Netherlands, Poland, Portugal, Spain and the United States use national backends
+  region: 25 countries
   countries: ["NL", "DE", "AT", "BE", "CH", "HR", "CZ", "DK", "FI", "FR", "HU", "IE", "IT", "LI", "LU", "RO", "RS", "SE", "SK", "SI", "CA", "US", "PL", "ES", "PT"]
   auth:
     Denmark (account):

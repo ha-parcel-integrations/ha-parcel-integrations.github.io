@@ -19,6 +19,17 @@ document$.subscribe(() => {
   const cards = Array.from(grid.querySelectorAll(".carrier-card"));
   const chips = Array.from(document.querySelectorAll(".carrier-chip"));
   const total = cards.length;
+  const flag = (code) =>
+    String.fromCodePoint(...Array.from(code.toUpperCase(), (ch) => 127397 + ch.charCodeAt(0)));
+
+  // A tile shows only its first few flags, so the country being filtered on
+  // could be hidden behind the "+13": put that one first.
+  cards.forEach((card) => {
+    if (card.querySelector(".carrier-more")) {
+      const flags = card.querySelector(".carrier-flags");
+      card.flags = { el: flags, initial: flags.textContent, shown: flags.textContent.split(" ").length };
+    }
+  });
 
   // ---------------------------------------------------------------- filters
 
@@ -42,12 +53,25 @@ document$.subscribe(() => {
       const visible = inCountry && inKind && inQuery;
       card.hidden = !visible;
       if (visible) shown += 1;
+      if (card.flags) {
+        card.flags.el.textContent =
+          country && inCountry
+            ? [country, ...countries.filter((code) => code !== country)]
+                .slice(0, card.flags.shown)
+                .map(flag)
+                .join(" ")
+            : card.flags.initial;
+      }
     });
+    // Carriers of the chosen country before the cross-border ones, which match
+    // every country. Moved in the DOM, so tab order follows what is on screen.
+    const crossBorder = (card) => (country && !card.dataset.countries ? 1 : 0);
+    grid.append(...[...cards].sort((a, b) => crossBorder(a) - crossBorder(b)));
 
     const filtered = Boolean(country) || activeKinds.size > 0 || Boolean(query);
     countEl.innerHTML = filtered
       ? `<strong>${shown} of ${total} carriers</strong>${
-          country ? " — carriers without a country list deliver across borders and always match." : ""
+          country ? " — cross-border carriers are listed last." : ""
         }`
       : `<strong>${total} carriers</strong> and counting.`;
     emptyEl.hidden = shown > 0;
@@ -78,36 +102,58 @@ document$.subscribe(() => {
   const dialog = document.createElement("dialog");
   dialog.className = "carrier-dialog";
   dialog.tabIndex = -1;
+  dialog.setAttribute("aria-labelledby", "carrier-dialog-title");
   (document.querySelector(".md-content__inner") || document.body).appendChild(dialog);
 
   const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
   const esc = (value) => String(value).replace(/[&<>"]/g, (ch) => escapes[ch]);
-  const flag = (code) =>
-    String.fromCodePoint(...Array.from(code.toUpperCase(), (ch) => 127397 + ch.charCodeAt(0)));
-
   function coverage(carrier) {
-    if (carrier.countries.length === 0) return "🌍 Worldwide";
-    const flags = carrier.countries.map(flag).join(" ");
-    return `<span class="carrier-flags">${flags}</span>`;
+    const region = `<span class="carrier-region">${esc(carrier.region)}</span>`;
+    if (carrier.countries.length === 0) {
+      return /^worldwide/i.test(carrier.region) ? `🌍 ${esc(carrier.region)}` : `🌍 Worldwide${region}`;
+    }
+    const names = carrier.countries
+      .map((code) => ({ code, name: data.countries[code] }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map(({ code, name }) => `<li><span class="carrier-flags">${flag(code)}</span> ${esc(name)}</li>`)
+      .join("");
+    // The list replaces the authored sentence, except for what follows its
+    // dash: that is where it says something the flags cannot.
+    const extra = carrier.region.split(" — ")[1];
+    const note = extra
+      ? `<span class="carrier-region">${esc(extra.charAt(0).toUpperCase() + extra.slice(1))}</span>`
+      : "";
+    return `<ul class="carrier-countries">${names}</ul>${note}`;
   }
 
+  // One entry per method. A carrier with an account per country used to repeat
+  // "Denmark (account) / Account login" for each of them.
   function connections(carrier) {
-    return carrier.connections
-      .map((conn) => {
-        const pill = `<span class="carrier-pill carrier-pill--${conn.kind}">${esc(
-          conn.label
-        )}</span>`;
-        // data/carriers.yml stores `input` mid-sentence ("tracking code");
-        // it starts a line here, so it gets a capital.
-        const detail = conn.input
-          ? `<span class="carrier-input">${esc(
-              conn.input.charAt(0).toUpperCase() + conn.input.slice(1)
-            )}</span>`
-          : "";
-        const variant = conn.variant ? `<span class="carrier-variant">${esc(conn.variant)}</span>` : "";
-        return `<li>${variant}${pill}${detail}</li>`;
-      })
-      .join("");
+    const byKind = new Map();
+    carrier.connections.forEach((conn) => {
+      if (!byKind.has(conn.kind)) byKind.set(conn.kind, []);
+      byKind.get(conn.kind).push(conn);
+    });
+    return Array.from(byKind.values(), (group) => {
+      const parts = group.map((conn) => {
+        // On its own a variant only repeats the label ("Account").
+        const variant = group.length > 1 ? conn.variant.replace(" (account)", "") : "";
+        return [variant, conn.input].filter(Boolean).join(": ");
+      });
+      const text = parts.filter(Boolean).join(", ");
+      const detail = text
+        ? `<span class="carrier-input">${esc(text.charAt(0).toUpperCase() + text.slice(1))}</span>`
+        : "";
+      const { kind, label } = group[0];
+      return `<li><span class="carrier-pill carrier-pill--${kind}">${esc(label)}</span>${detail}</li>`;
+    }).join("");
+  }
+
+  // Every carrier tracks what is coming to you, so only the extra is news.
+  function outgoing(carrier) {
+    if (carrier.directions.startsWith("incoming+outgoing")) return "Also tracks parcels you send.";
+    const withAccount = carrier.directions.match(/incoming\+outgoing (with .+)$/);
+    return withAccount ? `Also tracks parcels you send, ${withAccount[1]}.` : "";
   }
 
   function capabilities(carrier) {
@@ -130,33 +176,32 @@ document$.subscribe(() => {
         const cells = data.capabilityLabels
           .map(([key, label]) => {
             if (entry.fields.includes(key)) {
-              return `<td class="is-yes" data-label="${esc(label)}"><span aria-hidden="true">●</span><span class="sr-only">Populated</span></td>`;
+              return `<td class="is-yes" data-label="${esc(label)}"><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td>`;
             }
             if ((entry.pending || []).includes(key)) {
-              return `<td class="is-pending" data-label="${esc(label)}"><span aria-hidden="true">?</span><span class="sr-only">Awaiting data</span></td>`;
+              return `<td class="is-pending" data-label="${esc(label)}"><span aria-hidden="true">?</span><span class="sr-only">Not confirmed yet</span></td>`;
             }
-            return `<td class="is-no" data-label="${esc(label)}"><span aria-hidden="true">–</span><span class="sr-only">Always null</span></td>`;
+            return `<td class="is-no" data-label="${esc(label)}"><span aria-hidden="true">–</span><span class="sr-only">Not available</span></td>`;
           })
           .join("");
         const label = perBackend ? `<th scope="row">${esc(entry.variant)}</th>` : "";
         return `<tr>${label}${cells}</tr>`;
       })
       .join("");
-    const corner = perBackend ? '<th scope="col">Backend</th>' : "";
+    const corner = perBackend ? '<th scope="col">Connection</th>' : "";
     const note = perBackend
-      ? '<p class="carrier-note">This carrier runs a separate backend per country, so each one ' +
-        "answers for itself — a field one country lacks is not missing everywhere.</p>"
+      ? '<p class="carrier-note">What you get depends on the country, or on how you connect.</p>'
       : "";
     // The dash was spelled out in the prose above and the dot was not, which
     // left the marker that means "yes" as the unexplained one.
     const hasPending = carrier.capabilities.some((entry) => (entry.pending || []).length);
     const legend =
       '<p class="carrier-caps-legend">' +
-      '<span><span class="is-yes" aria-hidden="true">●</span> Populated</span>' +
+      '<span><span class="is-yes" aria-hidden="true">●</span> Yes</span>' +
       (hasPending
-        ? '<span><span class="is-pending" aria-hidden="true">?</span> Awaiting data — not confirmed on a real parcel yet</span>'
+        ? '<span><span class="is-pending" aria-hidden="true">?</span> Not confirmed on a real parcel yet</span>'
         : "") +
-      '<span><span class="is-no" aria-hidden="true">–</span> Always null — its API never exposes the field</span>' +
+      '<span><span class="is-no" aria-hidden="true">–</span> Not available from this carrier</span>' +
       "</p>";
     return `<div class="carrier-table"><table class="carrier-caps"><thead><tr>${corner}${head}</tr></thead><tbody>${rows}</tbody></table></div>${legend}${note}`;
   }
@@ -168,16 +213,14 @@ document$.subscribe(() => {
         ? '<span class="carrier-beta">Beta</span>'
         : "";
     const release = carrier.experimental
-      ? "Experimental — a trial for testing only; it may still be renamed, restructured or withdrawn, and updates may change its entities."
+      ? "A trial for testing only: it may still be renamed, restructured or withdrawn, and updates may change its entities."
       : carrier.early
-        ? "Early release — it works, but its status mapping was inferred rather than seen on a real parcel."
-        : "Stable release.";
-    // data/carriers.yml's `region` is the authored sentence — it names the
-    // single country a flag alone leaves unlabelled, and explains the split
-    // when a carrier runs a different backend per country.
-    const region = `<span class="carrier-region">${esc(carrier.region)}</span>`;
+        ? "It works, but its status mapping was inferred rather than seen on a real parcel."
+        : "";
+    const sending = outgoing(carrier);
 
     dialog.innerHTML = `
+      <button type="button" class="carrier-dialog__close" aria-label="Close">&times;</button>
       <div class="carrier-dialog__head">
         <span class="carrier-plate">${
           carrier.icon
@@ -185,26 +228,26 @@ document$.subscribe(() => {
             : `<span class="carrier-initial">${esc(carrier.name.charAt(0))}</span>`
         }</span>
         <div class="carrier-dialog__title">
-          <h2>${esc(carrier.name)} <span class="carrier-version">${esc(carrier.version)}</span> ${beta}</h2>
+          <h2 id="carrier-dialog-title">${esc(carrier.name)} ${beta}</h2>
           <p>${esc(carrier.blurb)}</p>
+          ${release ? `<p class="carrier-dialog__hint">${esc(release)}</p>` : ""}
           <div class="carrier-dialog__links">
-            <a class="carrier-repo md-button md-button--primary" href="${esc(carrier.url)}"
-               data-umami-event="carrier-click:${esc(carrier.repo)}">View on GitHub</a>
             ${
               carrier.hacs_url
                 ? `<a class="carrier-repo md-button md-button--primary" href="${esc(carrier.hacs_url)}"
-               data-umami-event="carrier-click:${esc(carrier.repo)}">Open in Marketplace</a>`
-                : ""
+               data-umami-event="carrier-click:${esc(carrier.repo)}">Install</a>`
+                : `<a class="carrier-repo md-button md-button--primary" href="/install/#1-add-the-carriers-you-use">How to add</a>`
             }
+            <a class="carrier-repo md-button" href="${esc(carrier.url)}"
+               data-umami-event="carrier-click:${esc(carrier.repo)}">View on GitHub</a>
           </div>
           ${
             carrier.hacs_url
               ? ""
-              : `<p class="carrier-dialog__hint">Not in the Marketplace default list yet —
-               <a href="/install/#1-add-the-carriers-you-use">add it as a custom repository</a>.</p>`
+              : `<p class="carrier-dialog__hint">Not in the Marketplace's default list yet, so you add
+               its GitHub address there once yourself.</p>`
           }
         </div>
-        <button type="button" class="carrier-dialog__close" aria-label="Close">&times;</button>
       </div>
       <dl class="carrier-facts">
         <div>
@@ -212,22 +255,17 @@ document$.subscribe(() => {
           <dd><ul class="carrier-connections">${connections(carrier)}</ul></dd>
         </div>
         <div>
-          <dt>Tracks</dt>
-          <dd>${carrier.directions === "incoming+outgoing" ? "Incoming &amp; outgoing" : "Incoming"}</dd>
-        </div>
-        <div>
           <dt>Delivers in</dt>
-          <dd>${coverage(carrier)}${region}</dd>
+          <dd>${coverage(carrier)}</dd>
         </div>
       </dl>
-      <section class="carrier-capabilities">
-        <h3>Capabilities</h3>
-        <p class="carrier-note">Which optional
-          <a href="../contract/#the-parcel-shape">parcel fields</a> this carrier actually
-          populates — nothing here is something you configure.</p>
+      ${sending ? `<p class="carrier-sending">${esc(sending)}</p>` : ""}
+      <details class="carriers-legend carrier-capabilities">
+        <summary>Which parcel details you get</summary>
         ${capabilities(carrier)}
-      </section>
-      <p class="carrier-dialog__foot">${esc(release)}</p>
+        <p class="carrier-note">The names match the
+          <a href="../contract/#the-parcel-shape">parcel fields</a> in Home Assistant.</p>
+      </details>
     `;
     dialog.querySelector(".carrier-dialog__close").addEventListener("click", () => dialog.close());
   }
@@ -237,6 +275,7 @@ document$.subscribe(() => {
     if (!carrier) return;
     render(carrier);
     dialog.showModal();
+    dialog.scrollTop = 0;
     // showModal() otherwise autofocuses the first focusable child, which is
     // the GitHub button — it opens looking pressed, and a screen reader
     // starts halfway down. Focusing the dialog starts at the carrier's name.
@@ -245,7 +284,7 @@ document$.subscribe(() => {
   }
 
   grid.addEventListener("click", (event) => {
-    if (event.target.closest(".carrier-github, .carrier-hacs")) return;
+    if (event.target.closest("a")) return;
     const card = event.target.closest(".carrier-card");
     if (card) open(card.dataset.slug);
   });

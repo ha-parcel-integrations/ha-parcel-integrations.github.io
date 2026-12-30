@@ -45,7 +45,7 @@ triggers a status automation by accident.
 
 ## `track_parcel`
 
-Carriers that track single codes (see the **Tracking** badge on the
+Carriers that track single codes (see the **Tracking code** badge on the
 [carriers page](carriers.md)) offer `<domain>.track_parcel`. It takes the same
 optional `contents` field. Calling it again for a tracked code replaces the text,
 and an empty text clears it.

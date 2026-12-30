@@ -19,7 +19,7 @@ Shipping mail arrives :material-arrow-right: `imap_content` fires
 
 !!! info "Only for tracking-code carriers"
     PostNL, DHL, DPD and Vinted Go log into your account and pull in every parcel
-    by themselves. This page is for the carriers that carry the **Tracking**
+    by themselves. This page is for the carriers that carry the **Tracking code**
     badge on the [carriers page](carriers.md).
 
 ## 1. Set up IMAP

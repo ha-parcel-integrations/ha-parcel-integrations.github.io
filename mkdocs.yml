@@ -42,7 +42,7 @@ theme:
     - navigation.instant
     - navigation.tracking
     - navigation.sections
-    # Tabs carry the four top-level sections, the sidebar the pages inside
+    # Tabs carry the top-level sections, the sidebar the pages inside
     # them. Sticky because the landing page hides the sidebar — without it
     # there is no navigation at all once you scroll past the hero.
     - navigation.tabs
@@ -104,20 +104,21 @@ extra:
 
 nav:
   - Home: index.md
-  - Start here:
+  # A tab of its own: it is the page nearly every visitor comes for.
+  - Carriers: carriers.md
+  - Install & help:
       - Getting started: install.md
-      - Carriers: carriers.md
       - Troubleshooting: troubleshooting.md
-  - Build something:
+  - Automations & dashboards:
       - Automation cookbook: automations.md
       - Dashboard cards: dashboards.md
       - Works with: works-with.md
       - Track from e-mail: email.md
       - Label your parcels: contents.md
-      - Build a carrier: build-a-carrier.md
   - Reference:
       - Parcel contract: contract.md
       - Actions: actions.md
+      - Build a carrier: build-a-carrier.md
 
 # Reachable from the landing page and the footer, but a donate link or a
 # disclaimer does not belong in the nav between the reference docs.

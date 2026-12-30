@@ -1,23 +1,47 @@
 ---
 hide:
   - navigation
+  - toc
 description: >-
   Package tracking in Home Assistant for every carrier — PostNL, DHL, DPD, GLS,
   PostNord, Hermes, Packeta and more. Track parcels and packages with one set of
   sensors, events and automations.
 ---
 
+<div class="parcel-hero" markdown>
+<div class="parcel-hero__text" markdown>
+
 # Package tracking in Home Assistant
 
-A suite of [Home Assistant](https://www.home-assistant.io/) custom integrations
-that track your packages across carriers and countries — every one of them
-speaking the **same canonical parcel contract**, so your automations and
-dashboards work the same no matter who delivers.
+Over 100 carriers, one way of working. Every integration reports your parcels in
+the same format, so your automations and dashboards work the same no matter who
+delivers.
 
 [Browse the carriers :material-arrow-right:](carriers.md){ .md-button .md-button--primary }
 [Get started](install.md){ .md-button }
 
----
+</div>
+<div class="parcel-demo" role="img" aria-label="Example: parcels from PostNL, DHL and GLS in one list, each with the same kind of status">
+<div class="parcel-demo__row">
+<img src="/assets/icons/postnl.png" alt="">
+<span class="parcel-demo__name" data-search-exclude>PostNL<small>14:10 – 15:10</small></span>
+<span class="parcel-demo__status" data-search-exclude>Out for delivery</span>
+<span class="parcel-demo__track" data-step="3"><i></i><i></i><i></i><i></i></span>
+</div>
+<div class="parcel-demo__row">
+<img src="/assets/icons/dhl.png" alt="">
+<span class="parcel-demo__name" data-search-exclude>DHL<small>Tomorrow</small></span>
+<span class="parcel-demo__status" data-search-exclude>In transit</span>
+<span class="parcel-demo__track" data-step="2"><i></i><i></i><i></i><i></i></span>
+</div>
+<div class="parcel-demo__row">
+<img src="/assets/icons/gls.png" alt="">
+<span class="parcel-demo__name" data-search-exclude>GLS<small>Yesterday, 11:42</small></span>
+<span class="parcel-demo__status" data-search-exclude>Delivered</span>
+<span class="parcel-demo__track" data-step="4"><i></i><i></i><i></i><i></i></span>
+</div>
+</div>
+</div>
 
 ## How the pieces fit
 

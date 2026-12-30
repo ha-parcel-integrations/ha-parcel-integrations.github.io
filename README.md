@@ -97,5 +97,5 @@ pageviews; blocked analytics will not be counted. See the
 1. Add the repo to [`data/carriers.yml`](data/carriers.yml)
 2. Push
 
-The table row, the icon, the version badge and the early-release flag all follow
+The card, the icon and the early-release flag all follow
 from the repo itself.

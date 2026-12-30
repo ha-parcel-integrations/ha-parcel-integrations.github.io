@@ -24,7 +24,7 @@ Start by finding the carriers that deliver to you:
 Then repeat this for each one:
 
 1. **Get it into the Marketplace.** Select the carrier on the [carriers page](carriers.md):
-    - With an **Open in Marketplace** button, it is in the default list — click
+    - With an **Install** button, it is in the default list — click
       it, or just search for the carrier's name in the Marketplace.
     - Without one, open **Marketplace → ⋮ → Custom repositories**, paste the
       repository URL from its **View on GitHub** button (for example
@@ -37,8 +37,8 @@ Then repeat this for each one:
 
 What step 4 asks you for depends on the carrier: a tracking code, a tracking
 code plus postal code, or an account login. Every tile on the [carriers
-page](carriers.md) carries that as a badge — **Account**, **Tracking** or
-**API** — and selecting a carrier spells out exactly what it asks for.
+page](carriers.md) carries that as a badge — **Account**, **Tracking
+code** or **API key** — and selecting a carrier spells out exactly what it asks for.
 
 At this point you are done. Each carrier integration is fully standalone: it
 gives you its own sensors, its own events and its own device page, and it needs
