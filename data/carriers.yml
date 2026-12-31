@@ -630,9 +630,13 @@ ha-nationex:
 ha-nova-post:
   region: Ukraine, Europe and the US
   countries: ["UA", "MD", "PL", "LT", "CZ", "RO", "DE", "SK", "EE", "LV", "HU", "IT", "FI", "GB", "FR", "ES", "AT", "NL", "US"]
-  auth: trackingnr
-  input: tracking code
-  directions: incoming
+  auth:
+    Tracking:
+      kind: trackingnr
+      input: tracking code
+    Account:
+      kind: apikey
+  directions: incoming; incoming+outgoing with a Nova Post account
   blurb: Nova Post (Nova Poshta) — Ukraine's largest parcel-locker and courier network, with cross-border delivery across Europe and the US
 
 ha-nz-post:
